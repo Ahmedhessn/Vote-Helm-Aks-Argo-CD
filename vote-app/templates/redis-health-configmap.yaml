@@ -1,0 +1,14 @@
+{{- if .Values.redis.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: redis-health
+  labels:
+    {{- include "vote-app.labels" . | nindent 4 }}
+data:
+  healthcheck.sh: |
+    #!/bin/sh
+    redis-cli ping
+    exit $?
+{{- end }}
+

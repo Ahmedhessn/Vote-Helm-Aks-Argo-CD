@@ -1,0 +1,18 @@
+{{- if and .Values.postgres.enabled .Values.postgres.pvc.enabled }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  labels:
+    {{- include "vote-app.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    {{- toYaml .Values.postgres.pvc.accessModes | nindent 4 }}
+  resources:
+    requests:
+      storage: {{ .Values.postgres.pvc.storage }}
+  {{- if .Values.postgres.pvc.storageClassName }}
+  storageClassName: {{ .Values.postgres.pvc.storageClassName }}
+  {{- end }}
+{{- end }}
+

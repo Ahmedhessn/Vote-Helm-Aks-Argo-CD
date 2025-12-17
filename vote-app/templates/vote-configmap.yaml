@@ -1,0 +1,12 @@
+{{- if .Values.vote.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vote-config
+  labels:
+    {{- include "vote-app.labels" . | nindent 4 }}
+data:
+  OPTION_A: {{ .Values.vote.config.optionA | quote }}
+  OPTION_B: {{ .Values.vote.config.optionB | quote }}
+{{- end }}
+

@@ -1,0 +1,106 @@
+global:
+  app: vote-app
+  release: vote-staging
+
+# Database Configuration
+postgres:
+  enabled: true
+  image:
+    repository: 01061875164/postgres15-alpine
+    tag: v3
+  secret:
+    user: postgres
+    password: postgres
+  database: postgres
+  pvc:
+    enabled: true
+    storage: 2Gi
+    storageClassName: default
+    accessModes:
+      - ReadWriteOnce
+  service:
+    port: 5432
+    targetPort: 5432
+  replicas: 1
+
+# Redis Configuration
+redis:
+  enabled: true
+  image:
+    repository: 01061875164/redis
+    tag: v1
+  service:
+    port: 6379
+    targetPort: 6379
+  replicas: 1
+  livenessProbe:
+    initialDelaySeconds: 10
+    periodSeconds: 5
+  readinessProbe:
+    initialDelaySeconds: 10
+    periodSeconds: 5
+
+# Vote Service Configuration
+vote:
+  enabled: true
+  image:
+    repository: 01061875164/vote-app
+    tag: v1
+  service:
+    type: NodePort
+    port: 80
+    targetPort: 80
+    nodePort: 30080
+  replicas: 2
+  config:
+    optionA: "Cats"
+    optionB: "Dogs"
+
+# Result Service Configuration
+result:
+  enabled: true
+  image:
+    repository: 01061875164/result
+    tag: v3
+  service:
+    type: NodePort
+    port: 4000
+    targetPort: 4000
+    nodePort: 30081
+  replicas: 2
+  env:
+    port: "4000"
+
+# Worker Configuration
+worker:
+  enabled: true
+  image:
+    repository: 01061875164/worker
+    tag: v2
+  replicas: 1
+
+# Ingress Configuration
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-staging
+    nginx.ingress.kubernetes.io/rewrite-target: /
+  hosts:
+    - host: vote-staging.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+          service:
+            name: vote
+            port: 80
+        - path: /result
+          pathType: Prefix
+          service:
+            name: result
+            port: 4000
+  tls:
+    - secretName: vote-app-staging-tls
+      hosts:
+        - vote-staging.example.com
+

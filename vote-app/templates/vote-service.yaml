@@ -1,0 +1,20 @@
+{{- if .Values.vote.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote
+  labels:
+    app: vote
+    {{- include "vote-app.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.vote.service.type }}
+  selector:
+    app: vote
+  ports:
+    - port: {{ .Values.vote.service.port }}
+      targetPort: {{ .Values.vote.service.targetPort }}
+      {{- if eq .Values.vote.service.type "NodePort" }}
+      nodePort: {{ .Values.vote.service.nodePort }}
+      {{- end }}
+{{- end }}
+
